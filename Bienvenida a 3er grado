@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+const spinBtn = document.getElementById('spin');
+const qEl = document.getElementById('question');
+spinBtn.onclick=()=>{ const q = questions[Math.floor(Math.random()*questions.length)]; qEl.textContent = 'Pregunta: ' + q; };
+
+
+// --- Exportar PNG combinando dibujo + datos ---
+function exportPNG(){
+const temp = document.createElement('canvas');
+temp.width = 1280; temp.height = 720; // formato 16:9
+const tctx = temp.getContext('2d');
+
+
+// Fondo
+tctx.fillStyle = '#0b1633'; tctx.fillRect(0,0,temp.width,temp.height);
+
+
+// Pegar dibujo escalado
+const scale = Math.min(900/canvas.width, 520/canvas.height);
+const dw = canvas.width*scale, dh = canvas.height*scale;
+tctx.drawImage(canvas, 40, 100, dw, dh);
+
+
+// Panel derecho con info
+tctx.fillStyle = '#ffffff';
+roundRect(tctx, 980, 80, 260, 560, 20, true, false);
+tctx.fillStyle = '#111';
+tctx.font = 'bold 28px system-ui';
+tctx.fillText('Mi Tarjeta de Astronauta', 40, 60);
+
+
+const info = {
+'Nombre': document.getElementById('nombre').value,
+'Me dicen': document.getElementById('apodo').value,
+'Cumpleaños': document.getElementById('cumple').value,
+'Color favorito': document.getElementById('colorFav').value,
+'Juego favorito': document.getElementById('juegoFav').value,
+'Superpoder': document.getElementById('poder').value,
+'Meta del año': document.getElementById('meta').value,
+'Algo especial': document.getElementById('especial').value
+};
+
+
+let y=120; tctx.font='bold 18px system-ui';
+for(const [k,v] of Object.entries(info)){
+tctx.fillStyle='#111'; tctx.fillText(k+':', 1000, y); y+=8;
+tctx.font='16px system-ui'; tctx.fillStyle='#334155'; wrapText(tctx, v||'—', 1000, y+22, 220, 22); y+=78; tctx.font='bold 18px system-ui';
+}
+
+
+const url = temp.toDataURL('image/png');
+const a = document.createElement('a'); a.href = url; a.download = 'tarjeta-astronauta.png'; a.click();
+}
+
+
+function roundRect(ctx, x, y, w, h, r, fill, stroke){
+if (typeof r === 'number') r = {tl:r, tr:r, br:r, bl:r};
+ctx.beginPath(); ctx.moveTo(x+r.tl, y);
+ctx.lineTo(x+w-r.tr, y); ctx.quadraticCurveTo(x+w, y, x+w, y+r.tr);
+ctx.lineTo(x+w, y+h-r.br); ctx.quadraticCurveTo(x+w, y+h, x+w-r.br, y+h);
+ctx.lineTo(x+r.bl, y+h); ctx.quadraticCurveTo(x, y+h, x, y+h-r.bl);
+ctx.lineTo(x, y+r.tl); ctx.quadraticCurveTo(x, y, x+r.tl, y); ctx.closePath();
+if (fill) ctx.fill(); if (stroke) ctx.stroke();
+}
+
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight){
+const words = (text||'').split(' ');
+let line = ''; let yy = y;
+for (let n = 0; n < words.length; n++) {
+const testLine = line + words[n] + ' ';
+const metrics = ctx.measureText(testLine);
+const testWidth = metrics.width;
+if (testWidth > maxWidth && n > 0) {
+ctx.fillText(line, x, yy); line = words[n] + ' '; yy += lineHeight;
+} else { line = testLine; }
+}
+ctx.fillText(line, x, yy);
+}
+
+
+document.getElementById('downloadPNG').onclick = exportPNG;
+</script>
+</body>
+</html>
